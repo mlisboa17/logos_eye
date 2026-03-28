@@ -1,0 +1,59 @@
+# ── Credenciais e Configuração Sensível ──────────────────
+.env
+.env.local
+*.key
+*.pem
+
+# ── Python ────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ── Ambientes Virtuais ────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ── IDEs ──────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ── Dados e Cache ─────────────────────────────────────────
+data/handwriting/
+data/decisions/
+data/temp/
+*.log
+*.sqlite
+*.db
+
+# ── Modelos de IA (não versionar, são grandes) ───────────
+.paddleocr/
+models/whisper/
+*.pt
+*.pth
+*.onnx
+*.bin
+
+# ── Ollama (cache local) ──────────────────────────────────
+.ollama/
+
+# ── Outros ────────────────────────────────────────────────
+*.bak
+.ipynb_checkpoints/
+Thumbs.db
+

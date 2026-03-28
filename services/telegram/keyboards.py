@@ -1,0 +1,243 @@
+# services/telegram/keyboards.py
+"""
+Teclados inline do Telegram para confirmação rápida.
+Frentista não digita: só toca em botões.
+"""
+from __future__ import annotations
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+from aiogram.utils.keyboard import InlineKeyboardBuilder
+from models.accounts import BandeiraCartao, ModalidadeCartao
+
+
+def kb_confirmar_transacao(transaction_id: str) -> InlineKeyboardMarkup:
+    """Botões para confirmar ou corrigir uma transação."""
+    builder = InlineKeyboardBuilder()
+    builder.row(
+        InlineKeyboardButton(
+            text="✅ Confirmar",
+            callback_data=f"confirm:{transaction_id}",
+        ),
+        InlineKeyboardButton(
+            text="✏️ Corrigir",
+            callback_data=f"edit:{transaction_id}",
+        ),
+        InlineKeyboardButton(
+            text="❌ Cancelar",
+            callback_data=f"reject:{transaction_id}",
+        ),
+    )
+    return builder.as_markup()
+
+
+def kb_bandeira(question_id: str) -> InlineKeyboardMarkup:
+    """Seleção de bandeira de cartão."""
+    builder = InlineKeyboardBuilder()
+    bandeiras = [
+        BandeiraCartao.VISA,
+        BandeiraCartao.MASTERCARD,
+        BandeiraCartao.ELO,
+        BandeiraCartao.AMEX,
+        BandeiraCartao.HIPERCARD,
+        BandeiraCartao.PIX,
+    ]
+    for b in bandeiras:
+        builder.add(
+            InlineKeyboardButton(
+                text=b.value,
+                callback_data=f"answer:{question_id}:{b.value}",
+            )
+        )
+    builder.adjust(3)
+    return builder.as_markup()
+
+
+def kb_modalidade(question_id: str) -> InlineKeyboardMarkup:
+    """Seleção de modalidade."""
+    builder = InlineKeyboardBuilder()
+    opcoes = [
+        ("💳 Débito", ModalidadeCartao.DEBITO.value),
+        ("💳 Crédito 1x", ModalidadeCartao.CREDITO_1X.value),
+        ("💳 Crédito Parc.", ModalidadeCartao.CREDITO_PARCELADO.value),
+        ("📲 PIX", ModalidadeCartao.PIX.value),
+    ]
+    for label, val in opcoes:
+        builder.add(
+            InlineKeyboardButton(
+                text=label,
+                callback_data=f"answer:{question_id}:{val}",
+            )
+        )
+    builder.adjust(2)
+    return builder.as_markup()
+
+
+def kb_sim_nao(callback_prefix: str, extra: str = "") -> InlineKeyboardMarkup:
+    """Teclado genérico Sim/Não."""
+    builder = InlineKeyboardBuilder()
+    builder.row(
+        InlineKeyboardButton(
+            text="✅ Sim",
+            callback_data=f"{callback_prefix}:sim:{extra}",
+        ),
+        InlineKeyboardButton(
+            text="❌ Não",
+            callback_data=f"{callback_prefix}:nao:{extra}",
+        ),
+    )
+    return builder.as_markup()
+
+
+def kb_exportar_sessao(session_id: str) -> InlineKeyboardMarkup:
+    """Botão final de exportação para o ERP."""
+    builder = InlineKeyboardBuilder()
+    builder.row(
+        InlineKeyboardButton(
+            text="🚀 Exportar para ERP",
+            callback_data=f"export:{session_id}",
+        ),
+        InlineKeyboardButton(
+            text="👁 Revisar tudo",
+            callback_data=f"review:{session_id}",
+        ),
+    )
+    return builder.as_markup()
+
+
+def kb_opcoes_livres(question_id: str, opcoes: list[str]) -> InlineKeyboardMarkup:
+    """Gera teclado com lista de opções dinâmicas."""
+    builder = InlineKeyboardBuilder()
+    for op in opcoes:
+        builder.add(
+            InlineKeyboardButton(
+                text=op,
+                callback_data=f"answer:{question_id}:{op}",
+            )
+        )
+    builder.add(
+        InlineKeyboardButton(
+            text="✍️ Digitar manualmente",
+            callback_data=f"manual:{question_id}",
+        )
+    )
+    builder.adjust(2)
+    return builder.as_markup()
+
+
+# ─── Teclados de Contingência ─────────────────────────────────────────────────
+
+def kb_contingencia(transaction_id: str, session_id: str) -> InlineKeyboardMarkup:
+    """
+    Teclado completo de contingência — aparece quando o sistema não resolveu.
+    Combina: escalonamento Master + Post-it + solicitação de close-up.
+    """
+    builder = InlineKeyboardBuilder()
+    builder.row(
+        InlineKeyboardButton(
+            text="🚩 Enviar para Auditoria Master",
+            callback_data=f"audit:{transaction_id}",
+        ),
+    )
+    builder.row(
+        InlineKeyboardButton(
+            text="📝 Salvar como Não Identificado",
+            callback_data=f"postit:{transaction_id}",
+        ),
+        InlineKeyboardButton(
+            text="📸 Enviar Foto de Close",
+            callback_data=f"closeup:{transaction_id}",
+        ),
+    )
+    builder.row(
+        InlineKeyboardButton(
+            text="🔊 Explicar por Áudio",
+            callback_data=f"explain_audio:{session_id}",
+        ),
+    )
+    return builder.as_markup()
+
+
+def kb_divergencia(session_id: str) -> InlineKeyboardMarkup:
+    """
+    Teclado para quando há AlertaCrítico de divergência.
+    Frentista pode justificar, escalar ou pedir explicação em áudio.
+    """
+    builder = InlineKeyboardBuilder()
+    builder.row(
+        InlineKeyboardButton(
+            text="✍️ Justificar divergência",
+            callback_data=f"justify:{session_id}",
+        ),
+    )
+    builder.row(
+        InlineKeyboardButton(
+            text="🔊 Explicar por Áudio",
+            callback_data=f"explain_audio:{session_id}",
+        ),
+        InlineKeyboardButton(
+            text="🚩 Escalar para Master",
+            callback_data=f"audit_session:{session_id}",
+        ),
+    )
+    return builder.as_markup()
+
+
+def kb_sugestao_preditiva(
+    session_id: str,
+    transaction_id: str,
+    nome_sugerido: str,
+    conta_sugerida: str,
+) -> InlineKeyboardMarkup:
+    """
+    Teclado com sugestão preditiva do colaborador.
+    Aparece quando o sistema identifica padrão no histórico.
+    """
+    builder = InlineKeyboardBuilder()
+    builder.row(
+        InlineKeyboardButton(
+            text=f"✅ Sim, é {nome_sugerido}",
+            callback_data=f"pred_confirm:{transaction_id}:{conta_sugerida}",
+        ),
+    )
+    builder.row(
+        InlineKeyboardButton(
+            text="❌ Não, é outro",
+            callback_data=f"pred_reject:{transaction_id}",
+        ),
+        InlineKeyboardButton(
+            text="✍️ Digitar nome",
+            callback_data=f"manual_name:{transaction_id}",
+        ),
+    )
+    return builder.as_markup()
+
+
+def kb_closeup_recebido(transaction_id: str) -> InlineKeyboardMarkup:
+    """Teclado após receber a foto de close — confirma ou reescalona."""
+    builder = InlineKeyboardBuilder()
+    builder.row(
+        InlineKeyboardButton(
+            text="✅ Confirmar leitura",
+            callback_data=f"confirm:{transaction_id}",
+        ),
+        InlineKeyboardButton(
+            text="🚩 Ainda ilegível → Master",
+            callback_data=f"audit:{transaction_id}",
+        ),
+    )
+    return builder.as_markup()
+
+
+def kb_postit_resolvido(postit_id: str) -> InlineKeyboardMarkup:
+    """Botões para o Master resolver um post-it digital."""
+    builder = InlineKeyboardBuilder()
+    builder.row(
+        InlineKeyboardButton(
+            text="✏️ Informar valor correto",
+            callback_data=f"resolve_postit:{postit_id}",
+        ),
+        InlineKeyboardButton(
+            text="🗑️ Ignorar este item",
+            callback_data=f"dismiss_postit:{postit_id}",
+        ),
+    )
+    return builder.as_markup()

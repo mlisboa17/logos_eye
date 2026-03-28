@@ -1,0 +1,45 @@
+# ── Core ─────────────────────────────────────────────────────────────────────
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+pydantic==2.7.1
+pydantic-settings==2.2.1
+
+# ── Telegram ──────────────────────────────────────────────────────────────────
+aiogram==3.6.0
+
+# ── Supabase ──────────────────────────────────────────────────────────────────
+supabase==2.4.2
+
+# ── OCR ───────────────────────────────────────────────────────────────────────
+# Escolha UMA das opções abaixo e instale separadamente conforme GPU/CPU:
+paddleocr==2.7.3
+# easyocr==1.7.1  # alternativa: descomente e comente paddleocr
+
+# Visão computacional
+opencv-python-headless==4.9.0.80
+numpy==1.26.4
+Pillow==10.3.0
+
+# ── LLM Vision ────────────────────────────────────────────────────────────────
+google-generativeai==0.7.2   # Gemini
+httpx==0.27.0                # Ollama client
+
+# ── Áudio / Voz ───────────────────────────────────────────────────────────────
+# STT — Transcrição local com Whisper
+openai-whisper==20231117        # modelo base (~74MB) ou small (~244MB)
+# Requer ffmpeg no sistema: sudo apt install ffmpeg
+
+# Conversão de formato de áudio
+pydub==0.25.1                   # OGG → WAV (usa ffmpeg internamente)
+
+# TTS — Síntese de voz PT-BR
+edge-tts==6.1.9                 # Microsoft Edge TTS neuronal (melhor qualidade, requer internet)
+gTTS==2.5.1                     # Google TTS (fallback online)
+pyttsx3==2.90                   # TTS offline via espeak (fallback sem internet)
+# sudo apt install espeak espeak-data libespeak1  ← necessário para pyttsx3 no Linux
+
+# Whisper via API OpenAI (opcional — fallback pago se sem GPU)
+# openai==1.30.0                # descomente se preferir API ao invés do modelo local
+
+# ── Utilitários ───────────────────────────────────────────────────────────────
+python-dotenv==1.0.1
