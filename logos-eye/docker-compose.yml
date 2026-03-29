@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  logos-eye:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: logos-eye-alfa
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - ollama
+    networks:
+      - logos-net
+
+  # Ollama para uso offline (opcional)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: logos-eye-ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    networks:
+      - logos-net
+    # Para GPU NVIDIA: descomente abaixo
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+volumes:
+  ollama_data:
+
+networks:
+  logos-net:
+    driver: bridge
